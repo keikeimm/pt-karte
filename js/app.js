@@ -87,18 +87,18 @@ async function viewClientList() {
   view.append(
     el('div', { class: 'toolbar' },
       el('input', {
-        class: 'search', type: 'search', placeholder: 'クライアントを検索',
+        class: 'search', type: 'search', placeholder: 'お客様を検索',
         oninput: (e) => filterList(e.target.value),
       }),
-      el('button', { class: 'btn btn-primary', onclick: addClient }, '＋ クライアント'),
+      el('button', { class: 'btn btn-primary', onclick: addClient }, '＋ お客様'),
       el('button', { class: 'btn btn-ghost', onclick: backupMenu }, 'バックアップ')
     )
   );
 
   if (!clients.length) {
     view.append(el('div', { class: 'empty' },
-      el('p', {}, 'まだクライアントがいません。'),
-      el('p', { class: 'muted' }, '「＋ クライアント」から追加してください。客ごとにファイルが分かれます。')
+      el('p', {}, 'まだお客様がいません。'),
+      el('p', { class: 'muted' }, '「＋ お客様」から追加してください。客ごとにファイルが分かれます。')
     ));
   }
 

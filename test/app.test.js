@@ -30,7 +30,7 @@ beforeEach(async () => {
 describe('クライアント一覧', () => {
   test('クライアントが居ない場合は空状態メッセージ', async () => {
     await nav('#/');
-    assert.match(appEl().textContent, /まだクライアントがいません/);
+    assert.match(appEl().textContent, /まだお客様がいません/);
   });
 
   test('登録したクライアントがカードとして一覧に出る（更新順）', async () => {
@@ -67,7 +67,7 @@ describe('クライアント一覧', () => {
 describe('クライアント新規作成', () => {
   test('必須項目が空だとトーストが出て作成されない', async () => {
     await nav('#/');
-    clickByText(appEl(), 'button', '＋ クライアント');
+    clickByText(appEl(), 'button', '＋ お客様');
     clickByText(document.body, '.modal-foot button', '作成');
     await flush();
 
@@ -78,7 +78,7 @@ describe('クライアント新規作成', () => {
 
   test('必須項目を埋めて作成すると保存され詳細画面に遷移する', async () => {
     await nav('#/');
-    clickByText(appEl(), 'button', '＋ クライアント');
+    clickByText(appEl(), 'button', '＋ お客様');
     const modal = document.querySelector('.modal');
 
     fireInput(modal.querySelector('#cf_name'), '田中一郎');
@@ -104,7 +104,7 @@ describe('クライアント新規作成', () => {
 
   test('電話・メールは未入力でも作成できる（必須ではない）', async () => {
     await nav('#/');
-    clickByText(appEl(), 'button', '＋ クライアント');
+    clickByText(appEl(), 'button', '＋ お客様');
     const modal = document.querySelector('.modal');
     fireInput(modal.querySelector('#cf_name'), '任意項目太郎');
     fireInput(modal.querySelector('#cf_kana'), 'タロウ');
@@ -124,7 +124,7 @@ describe('クライアント新規作成', () => {
 
   test('作成すると会員IDが自動採番され、一覧・詳細に表示される', async () => {
     await nav('#/');
-    clickByText(appEl(), 'button', '＋ クライアント');
+    clickByText(appEl(), 'button', '＋ お客様');
     let modal = document.querySelector('.modal');
     assert.match(modal.textContent, /会員IDは保存時に自動採番されます/);
 
@@ -152,7 +152,7 @@ describe('クライアント新規作成', () => {
     await saveClient(c1);
 
     await nav('#/');
-    clickByText(appEl(), 'button', '＋ クライアント');
+    clickByText(appEl(), 'button', '＋ お客様');
     const modal = document.querySelector('.modal');
     fireInput(modal.querySelector('#cf_name'), 'B');
     fireInput(modal.querySelector('#cf_kana'), 'B');
