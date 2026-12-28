@@ -1,0 +1,5 @@
+{
+  "display_information": { "name": "pt-karte relay" },
+  "features": { "bot_user": { "display_name": "pt-karte-relay" } },
+  "oauth_config": { "scopes": { "bot": ["channels:history"] } }
+}
