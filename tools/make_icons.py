@@ -12,8 +12,8 @@ from PIL import Image
 ICONS = Path(__file__).resolve().parent.parent / "icons"
 ICONS.mkdir(exist_ok=True)
 
-TEAL = "#0f766e"
-TEAL_DK = "#0b5750"
+BLUE = "#1d4ed8"
+BLUE_DK = "#1e3a8a"
 
 LOGO = """
   <g transform="translate({tx},{ty}) scale({s})">
@@ -27,16 +27,16 @@ LOGO = """
     <rect x="52" y="106" width="64" height="10" rx="5" fill="#cbd5e1"/>
     <!-- dumbbell -->
     <g transform="translate(52,132)">
-      <rect x="0" y="14" width="14" height="34" rx="4" fill="{teal}"/>
-      <rect x="12" y="20" width="10" height="22" rx="3" fill="{teal}"/>
-      <rect x="22" y="24" width="52" height="14" rx="7" fill="{teal}"/>
-      <rect x="74" y="20" width="10" height="22" rx="3" fill="{teal}"/>
-      <rect x="82" y="14" width="14" height="34" rx="4" fill="{teal}"/>
+      <rect x="0" y="14" width="14" height="34" rx="4" fill="{blue}"/>
+      <rect x="12" y="20" width="10" height="22" rx="3" fill="{blue}"/>
+      <rect x="22" y="24" width="52" height="14" rx="7" fill="{blue}"/>
+      <rect x="74" y="20" width="10" height="22" rx="3" fill="{blue}"/>
+      <rect x="82" y="14" width="14" height="34" rx="4" fill="{blue}"/>
     </g>
     <!-- pencil -->
     <g transform="rotate(45 150 60)">
-      <rect x="140" y="8" width="20" height="96" rx="5" fill="{teal}"/>
-      <rect x="140" y="8" width="20" height="16" rx="5" fill="{teal_dk}"/>
+      <rect x="140" y="8" width="20" height="96" rx="5" fill="{blue}"/>
+      <rect x="140" y="8" width="20" height="16" rx="5" fill="{blue_dk}"/>
       <polygon points="140,104 160,104 150,124" fill="#fbbf24"/>
       <polygon points="146,116 154,116 150,124" fill="#1f2937"/>
     </g>
@@ -45,12 +45,12 @@ LOGO = """
 
 
 def svg(maskable: bool) -> str:
-    bg = f'<rect width="200" height="200" fill="{TEAL}"/>'
+    bg = f'<rect width="200" height="200" fill="{BLUE}"/>'
     if maskable:
-        logo = LOGO.format(tx=26, ty=24, s=0.74, teal=TEAL, teal_dk=TEAL_DK)
+        logo = LOGO.format(tx=26, ty=24, s=0.74, blue=BLUE, blue_dk=BLUE_DK)
     else:
-        bg = f'<rect width="200" height="200" rx="44" fill="{TEAL}"/>'
-        logo = LOGO.format(tx=2, ty=2, s=0.98, teal=TEAL, teal_dk=TEAL_DK)
+        bg = f'<rect width="200" height="200" rx="44" fill="{BLUE}"/>'
+        logo = LOGO.format(tx=2, ty=2, s=0.98, blue=BLUE, blue_dk=BLUE_DK)
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" '
         'width="200" height="200">' + bg + logo + "</svg>"
