@@ -308,3 +308,72 @@ describe('クライアント詳細（ファイルを開いた状態）', () => {
     assert.match(document.body.textContent, /書き出し: .*\.xlsx/);
   });
 });
+
+describe('予約', () => {
+  let client;
+  beforeEach(async () => {
+    client = newClient({ name: '予約太郎', kana: 'ヨヤク' });
+    await saveClient(client);
+  });
+
+  async function addViaModal(date, time = '') {
+    await nav('#/client/' + client.id);
+    clickByText(appEl(), 'button', '＋ 予約を追加');
+    fireInput(document.querySelector('#rsvDate'), date);
+    fireInput(document.querySelector('#rsvTime'), time);
+    clickByText(document.body, '.modal-foot button', '登録');
+    await flush();
+  }
+
+  test('登録した予約はお客様ページと最初の画面に近い順で並ぶ', async () => {
+    await addViaModal('2099-02-01', '10:00');
+    await addViaModal('2099-01-01');
+    assert.equal(appEl().querySelectorAll('#reservations .rsv-card').length, 2);
+
+    await nav('#/');
+    const titles = [...appEl().querySelectorAll('#upcoming .chart-title')].map((n) => n.textContent);
+    assert.deepEqual(titles, ['2099/01/01', '2099/02/01 10:00']);
+    assert.match(appEl().querySelector('#upcoming').textContent, /予約太郎/);
+  });
+
+  test('過去の日付と同じ日時の重複は登録できない', async () => {
+    await addViaModal('2000-01-01');
+    assert.match(document.body.textContent, /今日より前の日は登録できません/);
+    cleanupOverlays();
+
+    await addViaModal('2099-01-01', '10:00');
+    await addViaModal('2099-01-01', '10:00');
+    assert.match(document.body.textContent, /同じ日時の予約が既にあります/);
+    assert.equal((await getClient(client.id)).reservations.length, 1);
+    cleanupOverlays();
+  });
+
+  test('予約を押すとその日のカルテを作成して開き、2回目は同じカルテを開く', async () => {
+    await addViaModal('2099-01-01');
+    await nav('#/');
+    fireClick(appEl().querySelector('#upcoming .rsv-card'));
+    await flush();
+    clickByText(document.body, '.modal-foot button', 'OK');
+    await flush();
+
+    const [karte] = await listCharts(client.id);
+    assert.equal(karte.date, '2099-01-01');
+    assert.equal(location.hash, `#/client/${client.id}/chart/${karte.id}`);
+
+    await nav('#/');
+    fireClick(appEl().querySelector('#upcoming .rsv-card'));
+    await flush();
+    assert.equal(location.hash, `#/client/${client.id}/chart/${karte.id}`);
+    assert.equal((await listCharts(client.id)).length, 1);
+  });
+
+  test('取消で予約が消える', async () => {
+    await addViaModal('2099-01-01');
+    clickByText(appEl(), 'button', '取消');
+    clickByText(document.body, '.modal-foot button', 'OK');
+    await flush();
+
+    assert.deepEqual((await getClient(client.id)).reservations, []);
+    assert.match(appEl().textContent, /これからの予約はありません/);
+  });
+});

@@ -86,6 +86,41 @@ export function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
 
+// ---- 予約 ----
+// 予約は顧客レコードの reservations 配列に持つ（{ id, date, time }）。
+// 顧客と一緒にバックアップ・削除され、DBの構造変更も要らない。
+// 予約の「今日」は端末の現地日付で判定する（UTCだと日本の午前9時前に前日になる）。
+export function localTodayISO(now = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+}
+
+const byDateTime = (a, b) => (a.date + ' ' + a.time).localeCompare(b.date + ' ' + b.time);
+
+// 今日以降の予約を近い順に返す
+export function upcomingReservations(client, today = localTodayISO()) {
+  return (client.reservations || []).filter((r) => r.date >= today).sort(byDateTime);
+}
+
+// 同じ日時の予約が既にあれば null を返す
+export async function addReservation(clientId, { date, time = '' }) {
+  const client = await db.get('clients', clientId);
+  if (!client) return null;
+  const list = client.reservations || [];
+  if (list.some((r) => r.date === date && r.time === time)) return null;
+  const reservation = { id: uid('r_'), date, time };
+  client.reservations = [...list, reservation];
+  await saveClient(client);
+  return reservation;
+}
+
+export async function removeReservation(clientId, reservationId) {
+  const client = await db.get('clients', clientId);
+  if (!client) return;
+  client.reservations = (client.reservations || []).filter((r) => r.id !== reservationId);
+  await saveClient(client);
+}
+
 // role を持つテンプレート（counseling/precautions）はタイトル固定・日付なし。
 // role を持たないテンプレート（karte）は記入日（date）で管理する。
 export async function createChart(clientId, templateId, date) {

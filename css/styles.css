@@ -109,6 +109,12 @@ body {
 .chart-main { flex: 1; min-width: 0; }
 .chart-title { font-weight: 700; }
 
+/* ---- reservations ---- */
+.rsv-card { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.rsv-row { display: flex; align-items: center; gap: 8px; }
+.rsv-row .rsv-card { flex: 1; min-width: 0; }
+.rsv-row .btn { flex: none; }
+
 /* ---- crumbs ---- */
 .crumbs { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
 .crumbs a { color: var(--brand); text-decoration: none; font-weight: 600; }

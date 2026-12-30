@@ -16,6 +16,10 @@ import {
   findChartByRole,
   todayISO,
   isKarteDateTaken,
+  localTodayISO,
+  upcomingReservations,
+  addReservation,
+  removeReservation,
 } from './store.js';
 import { el, toast, modal, confirmDialog, fmtDate, calcAge } from './ui.js';
 import { renderFormPage, renderNotePage, renderCanvasPage, kindIcon } from './fields.js';
@@ -100,6 +104,22 @@ async function viewClientList() {
       el('p', {}, 'まだお客様がいません。'),
       el('p', { class: 'muted' }, '「＋ お客様」から追加してください。客ごとにファイルが分かれます。')
     ));
+  }
+
+  // 今日・これからの予約（全お客様分を近い順）
+  const upcoming = clients
+    .flatMap((c) => upcomingReservations(c).map((r) => ({ c, r })))
+    .sort((a, b) => (a.r.date + ' ' + a.r.time).localeCompare(b.r.date + ' ' + b.r.time));
+  if (upcoming.length) {
+    view.append(
+      el('div', { class: 'section', id: 'upcoming' },
+        el('h3', {}, '今日・これからの予約'),
+        el('div', { class: 'card-list' },
+          upcoming.map(({ c, r }) => reservationButton(c, r, c.name || '(名称未設定)'))
+        )
+      ),
+      el('div', { class: 'section' }, el('h3', {}, 'お客様'))
+    );
   }
 
   const list = el('div', { class: 'card-list', id: 'clientList' });
@@ -300,6 +320,29 @@ async function viewClientDetail(clientId) {
     )
   );
 
+  // 予約（今日以降）
+  const upcoming = upcomingReservations(c);
+  view.append(
+    el('div', { class: 'section', id: 'reservations' },
+      el('div', { class: 'section-head' },
+        el('h3', {}, '予約'),
+        el('button', { class: 'btn btn-primary', onclick: () => pickReservation(c) }, '＋ 予約を追加')
+      ),
+      !upcoming.length && el('p', { class: 'muted' }, 'これからの予約はありません。'),
+      el('div', { class: 'card-list' },
+        upcoming.map((r) => el('div', { class: 'rsv-row' },
+          reservationButton(c, r),
+          el('button', { class: 'btn btn-ghost btn-danger btn-sm', onclick: async () => {
+            if (await confirmDialog(`${reservationLabel(r)} の予約を取り消します。`, { danger: true })) {
+              await removeReservation(clientId, r.id);
+              render();
+            }
+          } }, '取消')
+        ))
+      )
+    )
+  );
+
   // カルテ一覧（記入日で管理。カウンセリングシート・注意書きは専用ボタン側にあるので出さない）
   const kSection = el('div', { class: 'section' },
     el('div', { class: 'section-head' },
@@ -333,6 +376,62 @@ async function viewClientDetail(clientId) {
   );
 
   app().replaceChildren(view);
+}
+
+// ---------- 予約 ----------
+function reservationLabel(r) {
+  return [fmtDate(r.date), r.time].filter(Boolean).join(' ');
+}
+
+function reservationButton(client, r, name) {
+  const today = r.date === localTodayISO();
+  return el('button', { class: 'chart-card rsv-card', onclick: () => openReservationKarte(client, r) },
+    el('div', { class: 'chart-icon' }, '📅'),
+    el('div', { class: 'chart-main' },
+      el('div', { class: 'chart-title' }, (today ? '今日 ' : '') + reservationLabel(r)),
+      name && el('div', {}, name),
+      el('div', { class: 'muted' }, 'この日のカルテを開く')
+    )
+  );
+}
+
+// 予約日のカルテを開く。まだ無ければ確認してから作成する
+async function openReservationKarte(client, r) {
+  let karte = (await listKartes(client.id)).find((k) => k.date === r.date);
+  if (!karte) {
+    if (!(await confirmDialog(`${fmtDate(r.date)} のカルテを作成しますか？`))) return;
+    karte = await createChart(client.id, 'karte', r.date);
+  }
+  location.hash = `#/client/${client.id}/chart/${karte.id}`;
+}
+
+function pickReservation(client) {
+  const date = el('input', { type: 'date', id: 'rsvDate', value: localTodayISO() });
+  const time = el('input', { type: 'time', id: 'rsvTime' });
+  modal({
+    title: '予約を追加',
+    body: el('div', { class: 'stack' },
+      el('label', { class: 'field' }, el('span', {}, '予約日'), date),
+      el('label', { class: 'field' }, el('span', {}, '開始時間（なくてもOK）'), time)
+    ),
+    actions: [
+      { label: 'キャンセル' },
+      {
+        label: '登録',
+        primary: true,
+        onClick: async (close) => {
+          if (!date.value) { toast('予約日を選んでください'); return; }
+          if (date.value < localTodayISO()) { toast('今日より前の日は登録できません'); return; }
+          if (!(await addReservation(client.id, { date: date.value, time: time.value }))) {
+            toast('同じ日時の予約が既にあります');
+            return;
+          }
+          close();
+          render();
+        },
+      },
+    ],
+  });
 }
 
 // 記入日を選んでカルテを新規作成する。同じ日付のカルテが既にあれば作成させない
