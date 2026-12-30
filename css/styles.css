@@ -43,15 +43,16 @@ body {
   padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
   background: var(--brand); color: var(--brand-ink);
 }
-.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; font-weight: 700; }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; font-weight: 700; flex-shrink: 0; }
 .brand-mark {
   display: inline-grid; place-items: center;
   width: 28px; height: 28px; border-radius: 8px;
   background: rgba(255, 255, 255, 0.2); font-size: 13px; letter-spacing: .5px;
 }
 .brand-name { font-size: 17px; }
+.app-updated { margin-left: auto; font-size: 11px; text-align: right; opacity: .85; }
 .net-badge {
-  margin-left: auto; font-size: 12px; padding: 3px 10px; border-radius: 999px;
+  flex-shrink: 0; font-size: 12px; padding: 3px 10px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.18);
 }
 .net-badge.off { background: #b91c1c; color: #fff; }

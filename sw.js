@@ -1,6 +1,6 @@
 // PT カルテ Service Worker — app shell を precache してオフライン動作させる。
 // 資材を更新したら CACHE_VERSION を上げること。
-const CACHE_VERSION = 'pt-karte-v9';
+const CACHE_VERSION = 'pt-karte-v10';
 
 const ASSETS = [
   './',
@@ -8,6 +8,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './css/styles.css',
   './js/app.js',
+  './js/version.js',
   './js/ui.js',
   './js/fields.js',
   './js/data/adapter.js',

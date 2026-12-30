@@ -24,6 +24,7 @@ import {
 import { el, toast, modal, confirmDialog, fmtDate, calcAge } from './ui.js';
 import { renderFormPage, renderNotePage, renderCanvasPage, kindIcon } from './fields.js';
 import { exportClientXlsx, exportAll, importFile } from './export.js';
+import { APP_UPDATED_AT } from './version.js';
 
 const app = () => document.getElementById('app');
 
@@ -720,6 +721,8 @@ window.addEventListener('offline', updateNetBadge);
 
 // ---------- 起動 ----------
 (async function boot() {
+  const updated = document.getElementById('appUpdated');
+  if (updated) updated.textContent = '最終更新 ' + APP_UPDATED_AT;
   await requestPersistentStorage();
   if (!location.hash) location.hash = '#/';
   render();
