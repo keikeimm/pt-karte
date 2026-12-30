@@ -722,7 +722,7 @@ window.addEventListener('offline', updateNetBadge);
 // ---------- 起動 ----------
 (async function boot() {
   const updated = document.getElementById('appUpdated');
-  if (updated) updated.textContent = '最終更新 ' + APP_UPDATED_AT;
+  if (updated) updated.textContent = 'アプリ更新 ' + APP_UPDATED_AT;
   await requestPersistentStorage();
   if (!location.hash) location.hash = '#/';
   render();
