@@ -94,12 +94,12 @@ pt-karte/
 | --- | --- | --- |
 | `id` | string | 内部ID（`uid('c_')`で生成、ルーティング等に使用） |
 | `memberId` | string | 表示用の会員ID（`M00001`形式、自動採番、編集不可） |
-| `name` / `kana` | string | 氏名 / フリガナ（必須） |
-| `birthday` | string(YYYY-MM-DD) | 生年月日（必須） |
-| `sex` | string | 性別（男/女/その他、必須） |
+| `name` / `kana` | string | 氏名（必須） / フリガナ（任意） |
+| `birthday` | string(YYYY-MM-DD) | 生年月日（任意） |
+| `sex` | string | 性別（男/女/その他、任意） |
 | `phone` / `email` | string | 電話・メール（任意） |
 | `goal` | string | 目標（任意） |
-| `startDate` | string(YYYY-MM-DD) | 利用開始日（必須） |
+| `startDate` | string(YYYY-MM-DD) | 利用開始日（任意） |
 | `exerciseHistory` / `injuryHistory` / `medicalNotes` | string | 運動歴・ケガ既往・持病/服薬/アレルギー（任意） |
 | `emergencyName` / `emergencyRelation` / `emergencyPhone` | string | 緊急連絡先（任意） |
 | `doctor` | string | かかりつけ医・病院（任意） |

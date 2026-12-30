@@ -122,6 +122,21 @@ describe('クライアント新規作成', () => {
     assert.equal(all[0].email, '');
   });
 
+  test('氏名だけで作成でき、ほかの項目は空のまま保存される', async () => {
+    await nav('#/');
+    clickByText(appEl(), 'button', '＋ お客様');
+    const modal = document.querySelector('.modal');
+    fireInput(modal.querySelector('#cf_name'), '氏名のみ太郎');
+
+    clickByText(document.body, '.modal-foot button', '作成');
+    await flush();
+
+    const all = await db.getAll('clients');
+    assert.equal(all.length, 1);
+    for (const key of ['kana', 'birthday', 'sex', 'startDate']) assert.equal(all[0][key], '');
+    assert.equal(location.hash, '#/client/' + all[0].id);
+  });
+
   test('作成すると会員IDが自動採番され、一覧・詳細に表示される', async () => {
     await nav('#/');
     clickByText(appEl(), 'button', '＋ お客様');

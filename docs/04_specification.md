@@ -6,13 +6,13 @@
 | --- | --- | --- | --- | --- |
 | `memberId` | 会員ID | 表示のみ（フォームに入力欄なし） | - | 自動採番。詳細は §3 |
 | `name` | 氏名 | text | ○ | 未入力ならトースト表示、保存不可 |
-| `kana` | フリガナ | text | ○ | 同上 |
-| `birthday` | 生年月日 | date | ○ | 同上 |
-| `sex` | 性別 | select（男/女/その他） | ○ | 未選択（空文字）は未入力扱い |
+| `kana` | フリガナ | text | 任意 | |
+| `birthday` | 生年月日 | date | 任意 | |
+| `sex` | 性別 | select（男/女/その他） | 任意 | 未選択は空文字で保存 |
 | `phone` | 電話 | tel、数字のみ | 任意 | 入力イベントで全角数字→半角正規化後、数字以外を除去 |
 | `email` | メール | text | 任意 | 形式チェックは行わない（自由記入） |
 | `goal` | 目標 | text | 任意 | |
-| `startDate` | 利用開始日 | date | ○ | 未入力ならトースト表示、保存不可 |
+| `startDate` | 利用開始日 | date | 任意 | |
 | `exerciseHistory` | 運動歴 | textarea | 任意 | |
 | `injuryHistory` | ケガ・整形外科的既往 | textarea | 任意 | |
 | `medicalNotes` | 持病・服薬・アレルギー | textarea | 任意 | |
@@ -23,8 +23,8 @@
 | `memo` | 備考 | textarea | 任意 | |
 
 必須項目キー一覧（`js/app.js` `CLIENT_REQUIRED_KEYS`）:
-`['name', 'kana', 'birthday', 'sex', 'startDate']`
-（電話・メールは連絡手段を教えたくない/持たない顧客もいるため必須にしていない）
+`['name']`
+（氏名以外は後から追記できるよう任意）
 
 数字のみ許可フィールド（`js/app.js` `PHONE_KEYS`）: `['phone', 'emergencyPhone']`
 

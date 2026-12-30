@@ -205,9 +205,8 @@ function backupMenu() {
 }
 
 // ---------- クライアント編集フォーム ----------
-// 入力必須は最小限（氏名・フリガナ・生年月日・性別・利用開始日）。
-// 電話・メールは任意（連絡手段が無い/教えたくない顧客もいるため必須にしない）
-const CLIENT_REQUIRED_KEYS = ['name', 'kana', 'birthday', 'sex', 'startDate'];
+// 入力必須は氏名のみ。ほかの項目は後から追記できるようすべて任意。
+const CLIENT_REQUIRED_KEYS = ['name'];
 // 数字以外を入力させないフィールド（本人の電話・緊急連絡先の電話）
 const PHONE_KEYS = ['phone', 'emergencyPhone'];
 
